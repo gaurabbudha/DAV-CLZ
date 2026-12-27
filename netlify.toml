@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Netlify installs dependencies with pnpm (from pnpm-lock.yaml) before this runs.
+[build]
+  command = "pnpm run db:setup && pnpm run build"
+  publish = ".next"

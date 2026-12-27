@@ -73,6 +73,14 @@ Turnstile is optional for local development. For a public deployment, create a C
 4. Run `pnpm build` and `pnpm start` behind HTTPS. Use a trusted reverse proxy that sets `x-real-ip` or `x-forwarded-for` consistently for Turnstile verification and administrator login throttling.
 5. Monitor the application and database, and keep a backup and restore process for PostgreSQL.
 
+### Netlify and Supabase
+
+Netlify runs `pnpm db:setup` before each build. Production deploys apply new migrations and seed missing categories; deploy previews share the same database and only set it up when it is empty. Set these environment variables in Netlify:
+
+- `DATABASE_URL`: Supabase's **Transaction pooler** string. The direct `db.<project>.supabase.co` address is IPv6-only and does not work from Netlify, so the app rewrites it to the pooler host set in `lib/database-url.ts`.
+- `SESSION_SECRET`: at least 32 random characters.
+- `DAVWALLAH_ADMIN_EMAIL` and `DAVWALLAH_ADMIN_PASSWORD` (at least 14 characters): used once to create the first super admin. Remove them after signing in.
+
 ## Useful commands
 
 | Command | Purpose |
