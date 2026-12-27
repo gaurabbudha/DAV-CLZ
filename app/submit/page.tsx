@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { ArrowLeft, LockKeyhole, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { SubmitForm } from "@/components/submit-form";
+import { db } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Share your confession", description: "Share an anonymous story with your college community." };
+export default async function SubmitPage() {
+  const [categories, setting, minimumSetting, maximumSetting] = await Promise.all([db.category.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, icon: true, color: true } }), db.siteSetting.findUnique({ where: { key: "submissionsEnabled" } }), db.siteSetting.findUnique({ where: { key: "minConfessionLength" } }), db.siteSetting.findUnique({ where: { key: "maxConfessionLength" } })]);
+  const minLength = Math.min(1000, Math.max(20, Number(minimumSetting?.value) || 20));
+  const maxLength = Math.min(10000, Math.max(minLength, Number(maximumSetting?.value) || 4000));
+  return <main className="inner-page submit-page"><div className="submit-layout"><div className="submit-intro"><Link className="back-link" href="/"><ArrowLeft size={15}/> Back home</Link><span className="eyebrow"><Sparkles size={13}/> A PRIVATE LITTLE MOMENT</span><h1>Let it leave<br/><span>your head.</span></h1><p>Take your time. Say it the way it comes. We’ll hold your story carefully while we make sure this stays a kind place for everyone.</p><div className="submit-assurances"><div><span><LockKeyhole size={17}/></span><div><strong>No account, no name.</strong><small>Your story stands on its own.</small></div></div><div><span>✳</span><div><strong>Read by a real moderator.</strong><small>Nothing goes live without a review.</small></div></div><div><span>♡</span><div><strong>Here when you’re ready.</strong><small>Share a little or a lot.</small></div></div></div><div className="privacy-aside"><LockKeyhole size={15}/><p>We store the connection IP when the hosting platform provides it; the moderation team can see it for safety review. Optional location sharing sends one browser-reported snapshot with this confession. It is never tracked live or shown publicly.</p></div></div><div className="submit-panel"><div className="submit-panel-heading"><span className="form-counter">A NOTE / 01</span><span className="form-status"><i/> PRIVATE UNTIL APPROVED</span></div>{setting?.value === "false" ? <div className="empty-stories"><span>☾</span><div><h3>Submissions are taking a short pause.</h3><p>Please come back when the hall opens again.</p></div></div> : <SubmitForm categories={categories} minLength={minLength} maxLength={maxLength} turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}/>}</div></div></main>;
+}
