@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { currentAdmin } from "@/lib/security";
+export async function DELETE(_:Request,{params}:{params:Promise<{id:string}>}){const admin=await currentAdmin();if(!admin||admin.role!=="SUPER_ADMIN")return NextResponse.json({error:"Super admin access required."},{status:403});const {id}=await params;const session=await db.adminSession.findUnique({where:{id},select:{adminId:true}});if(!session)return NextResponse.json({error:"Session not found."},{status:404});if(session.adminId===admin.id)return NextResponse.json({error:"You cannot revoke your current session."},{status:400});await db.adminSession.delete({where:{id}});await db.auditLog.create({data:{adminId:admin.id,action:"session.revoke",target:id}});return NextResponse.json({ok:true});}

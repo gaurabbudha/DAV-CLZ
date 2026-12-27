@@ -1,0 +1,7 @@
+import { redirect } from "next/navigation";
+import { Activity } from "lucide-react";
+import { db } from "@/lib/db";
+import { currentAdmin } from "@/lib/security";
+import { AdminSidebar } from "@/components/admin-shell";
+export const dynamic="force-dynamic";
+export default async function ActivityPage(){const admin=await currentAdmin();if(!admin)redirect("/admin/login");const logs=await db.auditLog.findMany({include:{admin:{select:{email:true,role:true}}},orderBy:{createdAt:"desc"},take:200});return <AdminSidebar admin={admin.email} role={admin.role}><div className="admin-page-heading"><div><span className="admin-eyebrow"><Activity size={12}/> TRUST & ACCOUNTABILITY</span><h1>A record of the care.</h1><p>Content decisions and privileged changes are recorded here.</p></div><span className="admin-heading-count">{logs.length} recent entries</span></div><div className="admin-panel audit-log">{logs.map((log)=><article className="audit-row" key={log.id}><span className="audit-dot"/><div className="audit-main"><strong>{log.action.replaceAll("."," · ").replaceAll("_"," ")}</strong><small>{log.admin?.email??"System event"}{log.target?` / ${log.target}`:""}</small>{log.detail&&<p>{log.detail}</p>}</div><time>{new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"}).format(log.createdAt)}</time></article>)}{!logs.length&&<div className="admin-blank-slate"><span>✳</span><h2>The record starts here.</h2><p>Moderator actions will appear as the hall grows.</p></div>}</div></AdminSidebar>;}

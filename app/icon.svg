@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="gold" x1="7" y1="5" x2="57" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0ca"/><stop offset="1" stop-color="#d9a642"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="#09090c" stroke="#d5aa5b" stroke-opacity=".7"/>
+  <text x="14" y="48" fill="url(#gold)" font-family="Georgia,serif" font-size="43" font-style="italic" font-weight="700">d</text>
+  <path d="M12 21c3-7 10-13 19-13l-3 10-9 8z" fill="#c92430" stroke="#f2c872" stroke-width="1.2"/>
+  <path d="M11 21c5 1 10-1 17-4l1 7c-6 4-12 5-18 3z" fill="#fff0dc"/><circle cx="12" cy="29" r="3.4" fill="#fff0dc"/>
+  <path d="M50 11v8m-4-4h8m-6.8-2.8 5.6 5.6m0-5.6-5.6 5.6" stroke="#ffd77a" stroke-linecap="round" stroke-width="1.4"/>
+</svg>

@@ -1,0 +1,4 @@
+"use client";
+import { motion, useReducedMotion } from "framer-motion";
+const particles = [{ left: "12%", top: "19%", size: 3, delay: 0 }, { left: "26%", top: "66%", size: 2, delay: 1.2 }, { left: "43%", top: "14%", size: 3, delay: 2.5 }, { left: "58%", top: "77%", size: 2, delay: .7 }, { left: "71%", top: "27%", size: 2, delay: 3 }, { left: "88%", top: "52%", size: 3, delay: 1.8 }, { left: "95%", top: "12%", size: 2, delay: .2 }, { left: "7%", top: "79%", size: 2, delay: 4 }];
+export function AmbientParticles() { const reduced = useReducedMotion(); return <div className="ambient-particles" aria-hidden="true">{particles.map((particle, index) => <motion.i key={index} style={{ left: particle.left, top: particle.top, width: particle.size, height: particle.size }} animate={reduced ? {} : { y: [0, -9, 0], opacity: [.2, .8, .2] }} transition={{ duration: 4.6 + index % 3, repeat: Infinity, delay: particle.delay, ease: "easeInOut" }}/>)}</div>; }

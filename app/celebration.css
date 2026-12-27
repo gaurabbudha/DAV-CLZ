@@ -1,0 +1,25 @@
+body{position:relative;isolation:isolate}
+.new-year-fireworks{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.46}
+.brand-lockup{min-width:0;display:inline-flex;align-items:center;gap:8px}
+.brand-mark-viewport{--mark-size:36px;position:relative;display:block;flex:none;width:var(--mark-size);height:var(--mark-size);overflow:hidden;border:1px solid #d5aa5b55;border-radius:9px;background:#09090c;box-shadow:0 0 17px #e4b75914}
+.brand-seasonal-mark{position:absolute;top:-1px;left:0;display:block;width:calc(var(--mark-size) + 5px);height:auto;max-width:none;filter:drop-shadow(0 0 10px #ffcd7033);animation:seasonal-mark-glow 5s ease-in-out infinite}
+.brand-lockup-name{display:grid;gap:3px;line-height:1.1}
+.brand-lockup-name strong{color:#f2edf6;font-size:10px;font-weight:750;letter-spacing:.12em}
+.brand-lockup-name small{color:#d3b980;font-size:7px;font-weight:600;letter-spacing:.18em}
+.brand-lockup-footer .brand-mark-viewport{--mark-size:42px}
+.brand-lockup-footer .brand-lockup-name strong{font-size:10px}
+.brand-lockup-admin .brand-mark-viewport{--mark-size:33px}
+.brand-lockup-admin .brand-lockup-name strong{font-size:9px}
+.brand-lockup-admin .brand-lockup-name small{font-size:6px}
+.brand-tagline{display:block;margin-top:12px;color:#c3a4dc;font-family:var(--serif);font-size:15px;font-style:italic}
+.footer-college-name{display:block;margin-top:4px;color:#757387;font-size:8px;letter-spacing:.04em}
+.hero-new-year-art{position:absolute;inset:25px 0 0;width:100%;height:auto;max-height:405px;object-fit:contain;border:1px solid #f6c96e27;border-radius:12px;box-shadow:0 20px 90px #e9a93b16;animation:new-year-art-float 8s ease-in-out infinite}
+.hero-new-year-visual .orbit,.hero-new-year-visual .hero-orb,.hero-new-year-visual .floating-note,.hero-new-year-visual .floating-spark{display:none}
+.hero-kicker>span:last-child{padding:5px 8px;border:1px solid #d7aa4c32;border-radius:20px;background:#d7aa4c0b;color:#eacb88;font-size:7px;letter-spacing:.14em}
+.hero-new-year-ribbon{display:inline-flex;align-items:center;gap:6px;margin-top:13px;color:#eacb88;font-size:8px;font-weight:650;letter-spacing:.15em;text-transform:uppercase}
+.nav-cta,.button-primary{background:linear-gradient(105deg,#f5d187,#ffd77a);box-shadow:0 8px 25px #e8b95825}
+.site-footer{position:relative;z-index:1}
+@keyframes seasonal-mark-glow{0%,100%{filter:drop-shadow(0 0 7px #ffcd7022)}50%{filter:drop-shadow(0 0 13px #ffd8797a)}}
+@keyframes new-year-art-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:760px){.brand-mark-viewport{--mark-size:30px}.brand-lockup{gap:6px}.brand-lockup-name strong{font-size:8px}.brand-lockup-name small{font-size:6px}.brand-lockup-footer .brand-mark-viewport{--mark-size:38px}.hero-new-year-art{inset:10px 0 0;max-height:280px}}
+@media(prefers-reduced-motion:reduce){.new-year-fireworks{display:none}.brand-seasonal-mark,.hero-new-year-art{animation:none!important}}

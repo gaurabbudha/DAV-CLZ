@@ -1,0 +1,229 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ConfessionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum ReactionType {
+  LOVE
+  FUNNY
+  EMOTIONAL
+  FIRE
+  INTERESTING
+  SUPPORT
+}
+
+enum ReportReason {
+  BULLYING
+  HARASSMENT
+  PERSONAL_INFORMATION
+  THREATS
+  HATE_SPEECH
+  SPAM
+  INAPPROPRIATE
+  OTHER
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+  EDITOR
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  username     String?        @unique
+  passwordHash String
+  avatarBytes  Bytes?
+  avatarMimeType String?
+  role         AdminRole      @default(MODERATOR)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+  actions      ModerationAction[]
+  auditLogs    AuditLog[]
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  adminId   String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  @@index([adminId, expiresAt])
+}
+
+model LoginAttempt {
+  id             String   @id @default(cuid())
+  identifierHash String
+  createdAt      DateTime @default(now())
+  @@index([identifierHash, createdAt])
+  @@index([createdAt])
+}
+
+model Category {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
+  icon        String       @default("✦")
+  color       String       @default("#A78BFA")
+  description String       @default("")
+  isPublished Boolean      @default(true)
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  confessions Confession[]
+  @@index([isPublished, sortOrder])
+}
+
+model Confession {
+  id               String             @id @default(cuid())
+  publicId         String             @unique @default(cuid())
+  title            String?
+  content          String             @db.Text
+  nickname         String?
+  status           ConfessionStatus   @default(PENDING)
+  isFeatured       Boolean            @default(false)
+  isPinned          Boolean            @default(false)
+  commentsEnabled  Boolean            @default(false)
+  publishedAt      DateTime?
+  scheduledAt      DateTime?
+  deletedAt        DateTime?
+  deletedById      String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  categoryId       String
+  category         Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reactions        Reaction[]
+  comments         Comment[]
+  reports          Report[]
+  metadata         SubmissionMetadata?
+  actions          ModerationAction[]
+  @@index([status, publishedAt])
+  @@index([categoryId, status, publishedAt])
+  @@index([isFeatured, isPinned])
+  @@index([deletedAt])
+}
+
+model SubmissionMetadata {
+  id                    String     @id @default(cuid())
+  confessionId          String     @unique
+  visitorHash           String
+  contentHash           String
+  referenceHash         String     @unique
+  ipAddress             String?    @db.VarChar(45)
+  ipConsentAt           DateTime?
+  locationLatitude      Float?
+  locationLongitude     Float?
+  locationAccuracyMeters Float?
+  locationSharedAt      DateTime?
+  createdAt             DateTime   @default(now())
+  confession            Confession @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+  @@index([visitorHash, createdAt])
+  @@index([visitorHash, contentHash, createdAt])
+}
+
+model Reaction {
+  id           String       @id @default(cuid())
+  confessionId String
+  visitorHash  String
+  type         ReactionType
+  createdAt    DateTime     @default(now())
+  confession   Confession   @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+  @@unique([confessionId, visitorHash])
+  @@index([confessionId, type])
+}
+
+model Comment {
+  id           String        @id @default(cuid())
+  confessionId String
+  content      String        @db.Text
+  nickname     String?
+  status       CommentStatus @default(PENDING)
+  visitorHash  String
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  confession   Confession    @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+  @@index([confessionId, status, createdAt])
+  @@index([visitorHash, createdAt])
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  confessionId String
+  visitorHash  String
+  reason       ReportReason
+  details      String?      @db.Text
+  isResolved   Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  confession   Confession   @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+  @@unique([confessionId, visitorHash])
+  @@index([isResolved, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  type      String
+  message   String
+  href      String?
+  isRead    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  @@index([isRead, createdAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model PublicAnnouncementAttachment {
+  id        String   @id
+  fileName  String
+  bytes     Bytes
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String    @id @default(cuid())
+  adminId   String?
+  action    String
+  target    String?
+  detail    String?   @db.Text
+  createdAt DateTime  @default(now())
+  admin     AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  @@index([createdAt])
+  @@index([adminId, createdAt])
+}
+
+model ModerationAction {
+  id           String     @id @default(cuid())
+  confessionId String
+  adminId      String?
+  action       String
+  note         String?
+  createdAt    DateTime   @default(now())
+  confession   Confession @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+  admin        AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  @@index([confessionId, createdAt])
+}
